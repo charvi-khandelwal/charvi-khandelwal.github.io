@@ -348,7 +348,14 @@ document.addEventListener('keydown',e=>{const typing=document.activeElement===$(
 $('cpl').addEventListener('click',()=>{const u=location.origin+location.pathname.replace(/index\.html$/,'')+'#projects';
  (navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast('Copied '+u),()=>toast(u))});
 fromHash();
-const ck=()=>$('clk').textContent='CHI '+new Date().toLocaleTimeString('en-US',{timeZone:'America/Chicago',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});ck();setInterval(ck,1000);
+/* clock: visitor's local time + Chicago time */
+const TZ=(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){return ''}})();
+const t24=(tz,sec)=>new Date().toLocaleTimeString('en-US',{...(tz?{timeZone:tz}:{}),hour:'2-digit',minute:'2-digit',...(sec?{second:'2-digit'}:{}),hour12:false});
+const sameAsChi=!TZ||TZ==='America/Chicago';
+const LOC=(TZ.split('/').pop()||'Local').replace(/_/g,' ').toUpperCase().slice(0,14);
+const ck=()=>{const chi='CHI '+t24('America/Chicago',1);
+ $('clk').innerHTML=sameAsChi?chi:`<span style="color:var(--fg)">${esc(LOC)} ${t24(TZ,1)}</span><span style="color:var(--dim)"> · </span>${chi}`};
+$('clk').title=sameAsChi?'Chicago time':'Your local time · Chicago time';ck();setInterval(ck,1000);
 </script>
 </body>
 </html>
