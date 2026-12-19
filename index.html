@@ -122,6 +122,8 @@ a{color:inherit}
 .pc p{margin:0;color:var(--mid);font-size:14.5px}
 .pc .go{margin-top:auto;padding-top:14px;color:var(--dim)}
 .pc:hover .go{color:var(--amb)}
+.pc:last-child:nth-child(3n+1){grid-column:1/-1;min-height:160px}
+.pc:last-child:nth-child(3n+2){grid-column:span 2}
 
 .edu{width:100%;border-collapse:collapse}
 .edu th{text-align:left;font-family:var(--mono);font-weight:400;font-size:11.5px;letter-spacing:.05em;color:var(--mid);padding:9px 14px;border-bottom:1px solid var(--rule)}
@@ -144,7 +146,8 @@ a{color:inherit}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);font-family:var(--mono);font-size:12px;background:#000;border:1px solid var(--amb);color:var(--fg);padding:9px 13px;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.on{opacity:1}
 @media (max-width:900px){.hero,.ex,.ab{grid-template-columns:1fr}.pg{grid-template-columns:1fr}.cmd{display:none}.status .r .hide{display:none}.fields{grid-template-columns:1fr}.fields div+div{padding-left:0;border-left:0;border-top:1px solid var(--rule)}.ab dl div{grid-template-columns:1fr;gap:2px}.edu .hs{display:none}}
-@media (min-width:901px) and (max-width:1100px){.pg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:901px) and (max-width:1100px){.pg{grid-template-columns:repeat(2,minmax(0,1fr))}.pc:last-child:nth-child(n){grid-column:auto}.pc:last-child:nth-child(odd){grid-column:1/-1}}
+@media (max-width:900px){.pc:last-child:nth-child(n){grid-column:auto}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -198,7 +201,7 @@ a{color:inherit}
     </div>
   </section>
   <section class="screen" id="proj">
-    <div class="panel"><div class="ph"><span><span class="code">PROJ</span>Projects</span><em>5 items</em></div><div class="pg" id="pg"></div></div>
+    <div class="panel"><div class="ph"><span><span class="code">PROJ</span>Projects</span><em>7 items</em></div><div class="pg" id="pg"></div></div>
   </section>
   <section class="screen" id="edu">
     <div class="panel"><div class="ph"><span><span class="code">EDU</span>Education</span><em>2023 – 2027</em></div>
@@ -230,11 +233,13 @@ const EXP=[
  {f:"Polsky Institute",c:"POLSKY",r:"Research Fellow, Climate and Sustainable Growth",d:"Apr 2026 – now",l:"Chicago",desk:"Research",m:"",ml:"",b:["Regression analysis on climate, pedestrian tunnels, and wildlife collisions in Python, R, and Stata."]}
 ];
 const PROJ=[
- {c:"Valuation",y:"2025",t:"Duolingo acquisition analysis",s:"DCF and comps on a ~$9B target for a search fund client."},
- {c:"Credit",y:"2026",t:"Loan-level ROE model",s:"Lifecycle returns for any loan. Structure only, no proprietary data."},
- {c:"Research",y:"2026",t:"Climate and wildlife collisions",s:"Multi-state econometric study in Python, R, and Stata."},
- {c:"Venture",y:"2025",t:"Quantum computing landscape",s:"Market map of 30+ startups for investment planning."},
- {c:"Fixed income",y:"2024",t:"Sukuk bond review",s:"10-year issuer history on a USD 65M+ issuance."}
+ {c:"Equity research",t:"Samyang Foods stock pitch",s:"Sell call on KRX: 003230. DCF value of ₩591,703 vs. ₩860,000 market price, with US wheat tariffs as the overlooked risk.",u:"projects/samyang-foods-stock-pitch.pdf"},
+ {c:"Modeling",t:"Samyang Foods DCF model",s:"The full discounted cash flow model behind the pitch: projections, WACC, and terminal value.",u:"projects/samyang-foods-dcf-model.xlsx"},
+ {c:"Venture",t:"Lemurian Labs investment memo",s:"AI infrastructure memo on Tachyon, a hardware-agnostic compiler that breaks CUDA lock-in across GPUs, CPUs, and accelerators.",u:"projects/lemurian-labs-investment-memo.pdf"},
+ {c:"Investment",t:"Nawy investment memo",s:"Egyptian proptech that combines listings, brokerage, embedded financing, and fractional real estate shares.",u:"projects/nawy-investment-memo.pdf"},
+ {c:"Case competition",t:"Capital One PixPass pitch",s:"Brazil expansion strategy: a Pix-native travel wallet linked to Capital One's U.S. travel ecosystem.",u:"projects/capital-one-pixpass-pitch.pptx"},
+ {c:"Market map",t:"Life sciences QMS market mapping",s:"Quality management software for pharma, biotech, and medical devices: segments, buyers, and key players.",u:"projects/life-sciences-qms-market-mapping.pdf"},
+ {c:"Industry research",t:"Elderly home care industry analysis",s:"Zenith Growth Partners case study covering Porter's five forces, market drivers, and risks in home healthcare.",u:"projects/elderly-home-care-industry-analysis.pdf"}
 ];
 const AB1=[["Coursework","Financial Statement Analysis, Financial Accounting, Investments, Econometrics, Calculus III"],["Programs","BCG Advance, Brattle Group, PIMCO Prep, UChicago PE Career Trek"],["Certificates","Bloomberg Market Concepts, Bloomberg Spreadsheet Analysis, Project Destined CRE"]];
 const AB2=[["Modeling","DCF and comps, loan-level ROE, exit waterfalls, budgets and BvA"],["Credit","Underwriting (LTV, DSCR), warehouse financing, swaps, securitization"],["Tools","Excel, PowerPoint, Bloomberg (BQL), Python, R, Stata, SAP"]];
@@ -299,7 +304,8 @@ function pick(i){sel=(i+EXP.length)%EXP.length;const e=EXP[sel];
  svg.querySelectorAll('.bar-g').forEach(g=>g.classList.toggle('on',ROLES[+g.dataset.k].i===sel))}
 $('list').addEventListener('click',e=>{const b=e.target.closest('.it');if(b)pick(+b.dataset.i)});
 pick(0);draw();
-$('pg').innerHTML=PROJ.map((p,i)=>`<a class="pc" href="#"><span class="m"><b>${String(i+1).padStart(2,'0')}</b> · ${esc(p.c)} · ${p.y}</span><h3>${esc(p.t)}</h3><p>${esc(p.s)}</p><span class="go m">Open &lt;GO&gt;</span></a>`).join('');
+$('pg').innerHTML=PROJ.map((p,i)=>{const ext=p.u.split('.').pop().toUpperCase(),pdf=ext==='PDF';
+ return `<a class="pc" href="${p.u}" ${pdf?'target="_blank" rel="noopener"':'download'}><span class="m"><b>${String(i+1).padStart(2,'0')}</b> · ${esc(p.c)} · ${ext}</span><h3>${esc(p.t)}</h3><p>${esc(p.s)}</p><span class="go m">${pdf?'Open &lt;GO&gt; ↗':'Download '+ext+' ↓'}</span></a>`}).join('');
 const dl=a=>a.map(x=>`<div><dt>${x[0]}</dt><dd>${esc(x[1])}</dd></div>`).join('');$('ab1').innerHTML=dl(AB1);$('ab2').innerHTML=dl(AB2);
 
 /* ---------- screens + command line ---------- */
