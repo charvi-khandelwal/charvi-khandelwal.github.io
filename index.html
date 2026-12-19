@@ -115,14 +115,24 @@ a{color:inherit}
 .det li:before{content:">";position:absolute;left:2px;top:11px;color:var(--amb);font-family:var(--mono);font-size:13px}
 
 .pg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--rule)}
-.pc{background:var(--panel);padding:20px;min-height:200px;display:flex;flex-direction:column;text-decoration:none}
+.pc{background:var(--panel);display:flex;flex-direction:column;text-decoration:none}
 .pc:hover{background:var(--bg2)}
+.pc .th{position:relative;aspect-ratio:16/10;overflow:hidden;background:#fff;border-bottom:1px solid var(--rule)}
+.pc .th img{display:block;width:100%;height:100%;object-fit:cover;object-position:top;filter:saturate(.85) brightness(.88);transition:filter .2s,transform .35s ease}
+.pc .th:after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 1px rgba(255,163,26,0);transition:box-shadow .2s}
+.pc:hover .th img{filter:none;transform:scale(1.03)}
+.pc:hover .th:after{box-shadow:inset 0 0 0 1px var(--amb)}
+.pc .tx{flex:1;display:flex;flex-direction:column;padding:18px 20px 20px}
+.pc .tx>.m{display:block}
+.pc:last-child:nth-child(3n+1){flex-direction:row}.pc:last-child:nth-child(3n+1) .th{flex:0 0 calc((100% - 2px)/3);border-bottom:0;border-right:1px solid var(--rule)}
+.cp{font:inherit;color:inherit;background:transparent;border:1px solid rgba(0,0,0,.35);padding:0 6px;cursor:pointer;letter-spacing:.04em}
+.cp:hover{background:#000;color:var(--amb);border-color:#000}
 .pc .m{color:var(--mid)}.pc .m b{color:var(--amb);font-weight:400}
 .pc h3{font-weight:500;font-size:19px;line-height:1.25;margin:12px 0 6px}
 .pc p{margin:0;color:var(--mid);font-size:14.5px}
 .pc .go{margin-top:auto;padding-top:14px;color:var(--dim)}
 .pc:hover .go{color:var(--amb)}
-.pc:last-child:nth-child(3n+1){grid-column:1/-1;min-height:160px}
+.pc:last-child:nth-child(3n+1){grid-column:1/-1}
 .pc:last-child:nth-child(3n+2){grid-column:span 2}
 
 .edu{width:100%;border-collapse:collapse}
@@ -146,8 +156,9 @@ a{color:inherit}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);font-family:var(--mono);font-size:12px;background:#000;border:1px solid var(--amb);color:var(--fg);padding:9px 13px;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.on{opacity:1}
 @media (max-width:900px){.hero,.ex,.ab{grid-template-columns:1fr}.pg{grid-template-columns:1fr}.cmd{display:none}.status .r .hide{display:none}.fields{grid-template-columns:1fr}.fields div+div{padding-left:0;border-left:0;border-top:1px solid var(--rule)}.ab dl div{grid-template-columns:1fr;gap:2px}.edu .hs{display:none}}
-@media (min-width:901px) and (max-width:1100px){.pg{grid-template-columns:repeat(2,minmax(0,1fr))}.pc:last-child:nth-child(n){grid-column:auto}.pc:last-child:nth-child(odd){grid-column:1/-1}}
-@media (max-width:900px){.pc:last-child:nth-child(n){grid-column:auto}}
+@media (min-width:901px) and (max-width:1100px){.pg{grid-template-columns:repeat(2,minmax(0,1fr))}.pc:last-child:nth-child(n){grid-column:auto;flex-direction:column}.pc:last-child:nth-child(n) .th{flex:none;border-right:0;border-bottom:1px solid var(--rule)}
+ .pc:last-child:nth-child(odd){grid-column:1/-1;flex-direction:row}.pc:last-child:nth-child(odd) .th{flex:0 0 calc((100% - 1px)/2);border-bottom:0;border-right:1px solid var(--rule)}}
+@media (max-width:900px){.pc:last-child:nth-child(n){grid-column:auto;flex-direction:column}.pc:last-child:nth-child(n) .th{flex:none;border-right:0;border-bottom:1px solid var(--rule)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -201,7 +212,7 @@ a{color:inherit}
     </div>
   </section>
   <section class="screen" id="proj">
-    <div class="panel"><div class="ph"><span><span class="code">PROJ</span>Projects</span><em>7 items</em></div><div class="pg" id="pg"></div></div>
+    <div class="panel"><div class="ph"><span><span class="code">PROJ</span>Projects</span><em>7 items · <button class="cp" id="cpl" type="button">COPY LINK</button></em></div><div class="pg" id="pg"></div></div>
   </section>
   <section class="screen" id="edu">
     <div class="panel"><div class="ph"><span><span class="code">EDU</span>Education</span><em>2023 – 2027</em></div>
@@ -305,13 +316,22 @@ function pick(i){sel=(i+EXP.length)%EXP.length;const e=EXP[sel];
 $('list').addEventListener('click',e=>{const b=e.target.closest('.it');if(b)pick(+b.dataset.i)});
 pick(0);draw();
 $('pg').innerHTML=PROJ.map((p,i)=>{const ext=p.u.split('.').pop().toUpperCase(),pdf=ext==='PDF';
- return `<a class="pc" href="${p.u}" ${pdf?'target="_blank" rel="noopener"':'download'}><span class="m"><b>${String(i+1).padStart(2,'0')}</b> · ${esc(p.c)} · ${ext}</span><h3>${esc(p.t)}</h3><p>${esc(p.s)}</p><span class="go m">${pdf?'Open &lt;GO&gt; ↗':'Download '+ext+' ↓'}</span></a>`}).join('');
+ const th=p.u.replace(/^projects\/(.*)\.\w+$/,'projects/thumbs/$1.jpg');
+ return `<a class="pc" href="${p.u}" ${pdf?'target="_blank" rel="noopener"':'download'}><div class="th"><img src="${th}" alt="Preview of ${esc(p.t)}" width="1000" height="625" loading="lazy"></div><div class="tx"><span class="m"><b>${String(i+1).padStart(2,'0')}</b> · ${esc(p.c)} · ${ext}</span><h3>${esc(p.t)}</h3><p>${esc(p.s)}</p><span class="go m">${pdf?'Open &lt;GO&gt; ↗':'Download '+ext+' ↓'}</span></div></a>`}).join('');
 const dl=a=>a.map(x=>`<div><dt>${x[0]}</dt><dd>${esc(x[1])}</dd></div>`).join('');$('ab1').innerHTML=dl(AB1);$('ab2').innerHTML=dl(AB2);
 
 /* ---------- screens + command line ---------- */
 const fk=document.querySelectorAll('.fk button');let screen='exp';
-function go(s){screen=s;document.querySelectorAll('.screen').forEach(x=>x.classList.toggle('on',x.id===s));fk.forEach(b=>{b.classList.toggle('on',b.dataset.s===s);b.setAttribute('aria-selected',b.dataset.s===s)});
+/* shareable links: /#projects, /#experience, /#education, /#contact */
+const HASH={exp:'experience',proj:'projects',edu:'education',contact:'contact'};
+const UNHASH={experience:'exp',exp:'exp',projects:'proj',proj:'proj',education:'edu',edu:'edu',contact:'contact',msg:'contact'};
+function go(s,quiet){screen=s;document.querySelectorAll('.screen').forEach(x=>x.classList.toggle('on',x.id===s));fk.forEach(b=>{b.classList.toggle('on',b.dataset.s===s);b.setAttribute('aria-selected',b.dataset.s===s)});
+ if(!quiet)history.replaceState(null,'','#'+HASH[s]);
  const bar=document.querySelector('.bar');if(window.scrollY>bar.offsetTop+4)window.scrollTo({top:bar.offsetTop,behavior:'smooth'})}
+function fromHash(){const s=UNHASH[location.hash.slice(1).toLowerCase()];if(!s)return;go(s,true);
+ const top=()=>window.scrollTo(0,document.querySelector('.bar').offsetTop);top();setTimeout(top,60)}
+window.addEventListener('hashchange',fromHash);
+if('scrollRestoration' in history)history.scrollRestoration='manual';
 fk.forEach(b=>b.addEventListener('click',()=>go(b.dataset.s)));
 document.querySelectorAll('[data-go]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();go(a.dataset.go)}));
 const MAP={EXP:'exp',CV:'exp',1:'exp',PROJ:'proj',PROJECTS:'proj',2:'proj',EDU:'edu',ABOUT:'edu',SKL:'edu',3:'edu',MSG:'contact',CONTACT:'contact',4:'contact'};
@@ -325,6 +345,9 @@ document.addEventListener('keydown',e=>{const typing=document.activeElement===$(
  if(typing||e.metaKey||e.ctrlKey||e.altKey)return;
  if(/^[1-4]$/.test(e.key))go(MAP[e.key]);
  if(screen==='exp'&&(e.key==='ArrowDown'||e.key==='ArrowUp')){e.preventDefault();pick(sel+(e.key==='ArrowDown'?1:-1))}});
+$('cpl').addEventListener('click',()=>{const u=location.origin+location.pathname.replace(/index\.html$/,'')+'#projects';
+ (navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast('Copied '+u),()=>toast(u))});
+fromHash();
 const ck=()=>$('clk').textContent='CHI '+new Date().toLocaleTimeString('en-US',{timeZone:'America/Chicago',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});ck();setInterval(ck,1000);
 </script>
 </body>
