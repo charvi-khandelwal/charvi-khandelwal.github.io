@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Charvi Khandelwal · CK &lt;EQUITY&gt;</title>
+<style>
+:root{color-scheme:dark;--bg:#080808;--bg2:#111110;--panel:#0d0d0c;--fg:#ecebe6;--mid:#8a877f;--dim:#4d4a44;--rule:#262420;--amb:#ffa31a;--amb2:#ffcc66;--up:#5fd38a;--blu:#1c2a3d;--blu-fg:#bcd3ef;
+--sans:"Avenir Next","Helvetica Neue",-apple-system,"Segoe UI",Arial,sans-serif;--mono:"SF Mono",Menlo,Consolas,"Courier New",monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.num{font-variant-numeric:tabular-nums}
+.m{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.w{max-width:1240px;margin:0 auto;padding:0 clamp(16px,3vw,36px)}
+
+/* ticker */
+.tape{border-bottom:1px solid var(--rule);overflow:hidden;white-space:nowrap;background:#050505}
+.tape div{display:inline-block;padding:7px 0;animation:tape 60s linear infinite}
+.tape span{font-family:var(--mono);font-size:12px;letter-spacing:.05em;color:var(--mid);margin-right:34px}
+.tape b{color:var(--fg);font-weight:400}.tape i{font-style:normal;color:var(--up)}
+@keyframes tape{to{transform:translateX(-50%)}}
+
+/* status */
+.status{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0}
+.status .l{display:flex;align-items:center;gap:12px}
+.tk{background:var(--amb);color:#000;font-family:var(--mono);font-weight:700;font-size:12px;padding:3px 8px;letter-spacing:.04em}
+.status .r{display:flex;align-items:center;gap:18px;color:var(--mid)}
+.live:before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--up);margin-right:8px;vertical-align:1px;animation:pulse 2s infinite}
+@keyframes pulse{50%{opacity:.35}}
+.status a{color:var(--amb);text-decoration:none}
+
+/* panels */
+.panel{border:1px solid var(--rule);background:var(--panel)}
+.ph{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--amb);color:#000;padding:4px 10px;font-family:var(--mono);font-size:12px;letter-spacing:.04em;font-weight:600}
+.ph .code{background:#000;color:var(--amb);padding:1px 6px;margin-right:8px;font-weight:700}
+.ph em{font-style:normal;font-weight:400;opacity:.75}
+
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:18px;padding:10px 0 18px}
+.des .body{padding:26px 24px 24px}
+.des .tick{color:var(--amb)}
+.des h1{font-weight:500;font-size:clamp(40px,4.8vw,64px);line-height:1;letter-spacing:-.03em;margin:10px 0 14px}
+.des h1 .cur{display:inline-block;width:.38em;height:.07em;background:var(--amb);margin-left:.1em;vertical-align:.06em;animation:blink 1.1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.des p{margin:0;color:#c9c7c0;font-size:17px;max-width:440px}
+.quote{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--rule);margin-top:24px}
+.quote div{padding:14px 12px 0 0}
+.quote div+div{padding-left:14px;border-left:1px solid var(--rule)}
+.quote small{display:block;color:var(--mid)}
+.quote b{font-family:var(--mono);font-weight:400;font-size:24px;letter-spacing:-.01em}
+.quote b i{font-style:normal;color:var(--up);font-size:13px;margin-left:4px}
+
+/* chart */
+.gp .ctrl{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px 0;flex-wrap:wrap}
+.rng{display:flex;gap:2px}
+.rng button{font-family:var(--mono);font-size:11px;letter-spacing:.06em;background:transparent;color:var(--mid);border:1px solid var(--rule);padding:4px 9px;cursor:pointer}
+.rng button.on{background:var(--blu);color:var(--blu-fg);border-color:var(--blu)}
+.legend{display:flex;gap:14px;color:var(--mid)}
+.legend span:before{content:"";display:inline-block;width:10px;height:10px;margin-right:6px;vertical-align:-1px}
+.legend .lf:before{background:#ffa31a}.legend .lp:before{background:repeating-linear-gradient(135deg,#ffa31a 0 2px,transparent 2px 4px);outline:1px solid #ffa31a;outline-offset:-1px}
+#gp .bar-g{cursor:pointer}#gp .bar-g:hover rect.b,#gp .bar-g.on rect.b{stroke:#ecebe6;stroke-width:1.5}
+.chartwrap{position:relative;padding:4px 4px 6px}
+#gp{display:block;width:100%;height:auto;touch-action:pan-y}
+#gp text{font-family:var(--mono);font-size:10.5px;letter-spacing:.04em}
+.tip{position:absolute;pointer-events:none;background:#000;border:1px solid var(--amb);padding:8px 10px;font-family:var(--mono);font-size:11.5px;line-height:1.45;min-width:170px;opacity:0;transition:opacity .12s}
+.tip b{color:var(--amb);font-weight:400}
+.tip.on{opacity:1}
+
+/* fkeys */
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.bar .w{display:flex;align-items:center;gap:6px;height:52px}
+.fk{display:flex;gap:4px;overflow-x:auto}
+.fk button{font-family:var(--mono);font-size:12px;letter-spacing:.05em;background:var(--blu);color:var(--blu-fg);border:1px solid transparent;padding:6px 12px;cursor:pointer;white-space:nowrap}
+.fk button span{color:var(--amb);margin-right:6px}
+.fk button:hover{border-color:var(--amb)}
+.fk button.on{background:var(--amb);color:#000}.fk button.on span{color:#000}
+.cmd{margin-left:auto;display:flex;align-items:center;gap:8px;border:1px solid var(--rule);background:#000;padding:0 10px;height:34px;min-width:260px}
+.cmd:focus-within{border-color:var(--amb)}
+.cmd label{color:var(--amb);font-family:var(--mono);font-size:12px;white-space:nowrap}
+.cmd input{flex:1;background:transparent;border:0;outline:0;color:var(--fg);font-family:var(--mono);font-size:13px;letter-spacing:.05em;text-transform:uppercase;min-width:0;caret-color:var(--amb)}
+.cmd input::placeholder{color:var(--dim);text-transform:none;letter-spacing:0}
+.cmd kbd{font-family:var(--mono);font-size:11px;color:var(--dim);border:1px solid var(--rule);padding:0 5px}
+
+/* screens */
+.screen{display:none;padding:18px 0 110px}
+.screen.on{display:block;animation:in .2s ease}
+@keyframes in{from{opacity:0}}
+.ex{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:18px}
+.list{padding:0}
+.lh,.it{display:grid;grid-template-columns:28px 1fr auto;gap:12px;align-items:center}
+.lh{padding:8px 14px;color:var(--mid);border-bottom:1px solid var(--rule)}
+.it{width:100%;text-align:left;font:inherit;color:inherit;background:transparent;border:0;border-bottom:1px solid var(--rule);padding:13px 14px;cursor:pointer}
+.it:last-child{border-bottom:0}
+.it:hover{background:var(--bg2)}
+.it.on{background:var(--blu)}
+.it .n{font-family:var(--mono);font-size:12px;color:var(--amb)}
+.it b{display:block;font-weight:500;font-size:16px}
+.it small{font-family:var(--mono);font-size:11.5px;color:var(--mid)}
+.it.on small{color:var(--blu-fg)}
+.it .v{font-family:var(--mono);font-size:13px;color:var(--up)}
+.det .body{padding:22px 24px 24px}
+.det .top{display:flex;justify-content:space-between;gap:14px;align-items:flex-start;flex-wrap:wrap}
+.det h3{font-weight:500;font-size:clamp(26px,2.6vw,34px);letter-spacing:-.02em;line-height:1.1;margin:0 0 4px}
+.det .role{color:#c9c7c0;margin:0}
+.kpi{text-align:right}
+.kpi b{display:block;font-family:var(--mono);font-weight:400;font-size:28px;color:var(--up);line-height:1.1}
+.kpi span{color:var(--mid)}
+.fields{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);margin:20px 0 6px}
+.fields div{padding:10px 0}.fields div+div{padding-left:12px;border-left:1px solid var(--rule)}
+.fields small{display:block;color:var(--mid)}.fields span{font-family:var(--mono);font-size:13px}
+.det ul{margin:0;padding:0;list-style:none}
+.det li{padding:11px 0 11px 22px;border-bottom:1px solid var(--rule);position:relative;color:#dcdad3}
+.det li:last-child{border-bottom:0}
+.det li:before{content:">";position:absolute;left:2px;top:11px;color:var(--amb);font-family:var(--mono);font-size:13px}
+
+.pg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--rule)}
+.pc{background:var(--panel);padding:20px;min-height:200px;display:flex;flex-direction:column;text-decoration:none}
+.pc:hover{background:var(--bg2)}
+.pc .m{color:var(--mid)}.pc .m b{color:var(--amb);font-weight:400}
+.pc h3{font-weight:500;font-size:19px;line-height:1.25;margin:12px 0 6px}
+.pc p{margin:0;color:var(--mid);font-size:14.5px}
+.pc .go{margin-top:auto;padding-top:14px;color:var(--dim)}
+.pc:hover .go{color:var(--amb)}
+
+.edu{width:100%;border-collapse:collapse}
+.edu th{text-align:left;font-family:var(--mono);font-weight:400;font-size:11.5px;letter-spacing:.05em;color:var(--mid);padding:9px 14px;border-bottom:1px solid var(--rule)}
+.edu td{padding:13px 14px;border-bottom:1px solid var(--rule);vertical-align:top}
+.edu td.mono{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.edu .st{color:var(--up)}.edu .st.p{color:var(--mid)}
+.ab{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:18px}
+.ab dl{margin:0;padding:6px 16px 10px}
+.ab dl div{display:grid;grid-template-columns:120px 1fr;gap:14px;padding:10px 0;border-bottom:1px solid var(--rule)}
+.ab dl div:last-child{border-bottom:0}
+.ab dt{font-family:var(--mono);font-size:11.5px;letter-spacing:.05em;color:var(--mid);padding-top:3px}.ab dd{margin:0}
+
+.ct .body{padding:30px 24px}
+.ct a.mail{display:inline-block;font-family:var(--mono);font-size:clamp(18px,2.6vw,30px);text-decoration:none;color:var(--fg);border-bottom:1px solid var(--amb)}
+.ct a.mail:hover{color:var(--amb)}
+.ct .links{display:flex;gap:8px;margin-top:26px;flex-wrap:wrap}
+.btn{font-family:var(--mono);font-size:12px;letter-spacing:.05em;text-decoration:none;background:var(--blu);color:var(--blu-fg);padding:10px 14px}
+.btn:hover{outline:1px solid var(--amb)}
+.btn.a{background:var(--amb);color:#000}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);font-family:var(--mono);font-size:12px;background:#000;border:1px solid var(--amb);color:var(--fg);padding:9px 13px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+@media (max-width:900px){.hero,.ex,.ab{grid-template-columns:1fr}.pg{grid-template-columns:1fr}.cmd{display:none}.status .r .hide{display:none}.fields{grid-template-columns:1fr}.fields div+div{padding-left:0;border-left:0;border-top:1px solid var(--rule)}.ab dl div{grid-template-columns:1fr;gap:2px}.edu .hs{display:none}}
+@media (min-width:901px) and (max-width:1100px){.pg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="tape" aria-hidden="true"><div id="tape"></div></div>
+<div class="w">
+  <div class="status">
+    <div class="l"><span class="tk">CK &lt;EQUITY&gt;</span><span class="m" style="color:var(--mid)">Khandelwal, Charvi</span></div>
+    <div class="r m"><span class="live hide">Live</span><span class="num hide" id="clk">CHI --:--</span><a href="resume.pdf" download>Resume ↓</a></div>
+  </div>
+
+  <div class="hero">
+    <div class="panel des">
+      <div class="ph"><span><span class="code">DES</span>Description</span><em>CK US</em></div>
+      <div class="body">
+        <span class="m tick">UChicago · Econ + CS · Class of 2027</span>
+        <h1>Charvi Khandelwal<span class="cur" aria-hidden="true"></span></h1>
+        <p>Private credit, venture, and M&amp;A. I build the models behind capital decisions. Seeking 2027 full-time roles.</p>
+        <div class="quote num">
+          <div><small class="m">Portfolio</small><b>$1B+<i>▲</i></b></div>
+          <div><small class="m">Deals</small><b>6</b></div>
+          <div><small class="m">GPA</small><b>3.80</b></div>
+        </div>
+      </div>
+    </div>
+    <div class="panel gp">
+      <div class="ph"><span><span class="code">TRK</span>Track record by desk</span><em>Click a bar to open the role</em></div>
+      <div class="ctrl"><div class="rng" id="rng"><button data-r="all" class="on">ALL</button><button data-r="y24">2024</button><button data-r="y25">2025</button><button data-r="y26">2026</button></div>
+        <div class="legend m"><span class="lf">Summer</span><span class="lp">During school year</span></div></div>
+      <div class="chartwrap" id="cw"><svg id="gp" viewBox="0 0 640 270" role="img" aria-label="Timeline of roles by desk from 2024 to 2026. Click a bar to open that role."></svg><div class="tip" id="tip"></div></div>
+    </div>
+  </div>
+</div>
+
+<nav class="bar"><div class="w">
+  <div class="fk" role="tablist">
+    <button data-s="exp" class="on" role="tab"><span>1</span>EXP</button>
+    <button data-s="proj" role="tab"><span>2</span>PROJ</button>
+    <button data-s="edu" role="tab"><span>3</span>EDU</button>
+    <button data-s="contact" role="tab"><span>4</span>MSG</button>
+  </div>
+  <form class="cmd" id="cmd" autocomplete="off"><label for="ci">CK &lt;GO&gt;</label><input id="ci" placeholder="Type EXP, PROJ, EDU, MSG" spellcheck="false"><kbd>/</kbd></form>
+</div></nav>
+
+<main class="w">
+  <section class="screen on" id="exp">
+    <div class="ex">
+      <div class="panel list"><div class="ph"><span><span class="code">EXP</span>Experience</span><em>↑↓ to move</em></div>
+        <div class="lh m"><span>#</span><span>Firm</span><span>Output</span></div><div id="list"></div></div>
+      <div class="panel det"><div class="ph"><span><span class="code">DES</span><span id="dcode">Detail</span></span><em id="dpos">1/6</em></div><div class="body" id="det" aria-live="polite"></div></div>
+    </div>
+  </section>
+  <section class="screen" id="proj">
+    <div class="panel"><div class="ph"><span><span class="code">PROJ</span>Projects</span><em>5 items</em></div><div class="pg" id="pg"></div></div>
+  </section>
+  <section class="screen" id="edu">
+    <div class="panel"><div class="ph"><span><span class="code">EDU</span>Education</span><em>2023 – 2027</em></div>
+      <table class="edu"><thead><tr><th>Dates</th><th>Institution</th><th class="hs">Program</th><th>Status</th></tr></thead><tbody>
+        <tr><td class="mono">2024 – 2027</td><td><b style="font-weight:500">University of Chicago</b><div style="color:var(--mid);font-size:14px">Metcalf Scholar (×2) · Polsky Research Fellow</div></td><td class="hs">BA Economics, minor in Computer Science · GPA 3.80</td><td class="mono st">Active</td></tr>
+        <tr><td class="mono">2023 – 2024</td><td><b style="font-weight:500">Emory University</b><div style="color:var(--mid);font-size:14px">First year</div></td><td class="hs">Transferred to UChicago</td><td class="mono st p">Closed</td></tr>
+      </tbody></table></div>
+    <div class="ab">
+      <div class="panel"><div class="ph"><span><span class="code">CRS</span>Coursework and programs</span></div><dl id="ab1"></dl></div>
+      <div class="panel"><div class="ph"><span><span class="code">SKL</span>Skills</span></div><dl id="ab2"></dl></div>
+    </div>
+  </section>
+  <section class="screen" id="contact">
+    <div class="panel ct"><div class="ph"><span><span class="code">MSG</span>Contact</span><em>Reply within a day</em></div>
+      <div class="body"><a class="mail" href="mailto:charvikhandelwal@uchicago.edu">charvikhandelwal@uchicago.edu</a>
+      <div class="links"><a class="btn a" href="resume.pdf" download>Download resume</a><a class="btn" href="https://www.linkedin.com/" target="_blank" rel="noopener">LinkedIn ↗</a></div></div></div>
+  </section>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const EXP=[
+ {f:"Archwest Capital",c:"ARCHWEST",r:"Private Credit (Real Estate) Summer Analyst",d:"Jun – Aug 2026",l:"New York",desk:"Private credit",m:"$1B+",ml:"Portfolio",b:["Underwrote profitability and risk (LTV, DSCR) across a $1B+ real estate credit portfolio; built executive dashboards for capital allocation.","Built a loan-level ROE model showing levered and unlevered returns for any loan.","Built valuation and exit waterfall models for the CFO, founders, and Bain Capital."]},
+ {f:"P33",c:"P33",r:"Venture Capital Analyst, Deep Tech",d:"Jun – Aug 2025",l:"Chicago",desk:"Venture",m:"30+",ml:"Startups",b:["Analyzed 30+ quantum computing startups; wrote the strategy brief leadership used for deep-tech investment planning.","Built 3 investment-readiness frameworks for Midwest founders."]},
+ {f:"Zenith Growth Partners",c:"ZENITH",r:"M&A and Private Equity Due Diligence Intern",d:"Jan – Apr 2025",l:"Remote",desk:"M&A / PE",m:"6",ml:"Buy-side deals",b:["Analyzed revenue and costs across 5 service lines and reviewed 3-statement models.","Evaluated 50+ contracts for concentration risk."]},
+ {f:"Dubai Intl. Financial Centre",c:"DIFC",r:"FP&A Intern",d:"May – Aug 2024",l:"Dubai",desk:"FP&A",m:"AED 5M+",ml:"Value delivered",b:["Ran an RFP evaluation of 6 insurers, adding AED 5M+ in benefits for 650+ staff.","Reviewed a USD 65M+ Sukuk bond across 10 years of issuer history."]},
+ {f:"Polsky Institute",c:"POLSKY",r:"Research Fellow, Climate and Sustainable Growth",d:"Apr 2026 – now",l:"Chicago",desk:"Research",m:"",ml:"",b:["Regression analysis on climate, pedestrian tunnels, and wildlife collisions in Python, R, and Stata."]}
+];
+const PROJ=[
+ {c:"Valuation",y:"2025",t:"Duolingo acquisition analysis",s:"DCF and comps on a ~$9B target for a search fund client."},
+ {c:"Credit",y:"2026",t:"Loan-level ROE model",s:"Lifecycle returns for any loan. Structure only, no proprietary data."},
+ {c:"Research",y:"2026",t:"Climate and wildlife collisions",s:"Multi-state econometric study in Python, R, and Stata."},
+ {c:"Venture",y:"2025",t:"Quantum computing landscape",s:"Market map of 30+ startups for investment planning."},
+ {c:"Fixed income",y:"2024",t:"Sukuk bond review",s:"10-year issuer history on a USD 65M+ issuance."}
+];
+const AB1=[["Coursework","Financial Statement Analysis, Financial Accounting, Investments, Econometrics, Calculus III"],["Programs","BCG Advance, Brattle Group, PIMCO Prep, UChicago PE Career Trek"],["Certificates","Bloomberg Market Concepts, Bloomberg Spreadsheet Analysis, Project Destined CRE"]];
+const AB2=[["Modeling","DCF and comps, loan-level ROE, exit waterfalls, budgets and BvA"],["Credit","Underwriting (LTV, DSCR), warehouse financing, swaps, securitization"],["Tools","Excel, PowerPoint, Bloomberg (BQL), Python, R, Stata, SAP"]];
+
+/* ticker */
+const T=[["CK","UCHICAGO '27"],["GPA","3.80"],["ARCHWEST","$1B+"],["P33","30+"],["ZENITH","6 DEALS"],["DIFC","AED 5M+"],["POLSKY","PYTHON · R · STATA"]];
+const th=T.map(t=>`<span><b>${t[0]}</b> ${t[1]} <i>▲</i></span>`).join('');$('tape').innerHTML=th+th;
+
+/* ---------- TRK chart: roles by desk ---------- */
+const ym=s=>+s.slice(0,4)+(+s.slice(5)-1)/12;
+const NOW=2026+11/12;
+const ROLES=[
+ {i:3,desk:"FP&A",a:"2024-05",b:"2024-09",ft:1},
+ {i:2,desk:"M&A / PE",a:"2025-01",b:"2025-05",ft:0},
+ {i:1,desk:"Venture",a:"2025-06",b:"2025-09",ft:1},
+ {i:4,desk:"Research",a:"2026-04",b:null,ft:0},
+ {i:0,desk:"Private credit",a:"2026-06",b:"2026-09",ft:1}
+].map(r=>({...r,x0:ym(r.a),x1:r.b?ym(r.b):NOW}));
+const RANGES={all:[2024.25,2027.05],y24:[2024,2025.05],y25:[2025,2026.05],y26:[2026,2027.05]};
+const svg=$('gp'),tip=$('tip');
+const W=640,H=270,L=118,R=14,TOP=16,BOT=30,RH=(H-TOP-BOT)/ROLES.length;
+const mon=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+let dom=RANGES.all;
+const sx=x=>L+(x-dom[0])/(dom[1]-dom[0])*(W-L-R);
+function draw(){
+ let s=`<defs><pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="#2a1d08"/><line x1="0" y1="0" x2="0" y2="5" stroke="#ffa31a" stroke-width="2"/></pattern><clipPath id="clip"><rect x="${L}" y="0" width="${W-L-R}" height="${H}"/></clipPath></defs>`;
+ ROLES.forEach((r,k)=>{const y=TOP+k*RH;s+=`<line x1="0" x2="${W-R}" y1="${y+RH}" y2="${y+RH}" stroke="#1f1d1a"/><text x="0" y="${y+RH/2+4}" fill="#8a877f">${r.desk.toUpperCase()}</text>`});
+ const span=dom[1]-dom[0];
+ for(let q=Math.ceil(dom[0]*4)/4;q<=dom[1];q+=.25){const x=sx(q);if(x<L||x>W-R)continue;const yr=q%1===0;
+   s+=`<line x1="${x}" x2="${x}" y1="${TOP}" y2="${H-BOT}" stroke="${yr?'#2b2924':'#181715'}"/>`;
+   if(yr&&x<W-R-34)s+=`<text x="${x+4}" y="${H-BOT+18}" fill="#8a877f">${q}</text>`;else if(span<1.5)s+=`<text x="${x+4}" y="${H-BOT+18}" fill="#4d4a44">${mon[Math.round((q%1)*12)].toUpperCase()}</text>`}
+ s+=`<g clip-path="url(#clip)">`;
+ ROLES.forEach((r,k)=>{const e=EXP[r.i],y=TOP+k*RH+RH*.22,h=RH*.56,x0=sx(r.x0),x1=sx(r.x1),w=Math.max(3,x1-x0);
+   const txt=e.c+(e.m.length>2?' · '+esc(e.m):''),halo='paint-order:stroke;stroke:#080808;stroke-width:5px;stroke-linejoin:round';
+   const lab=w>110?`<text x="${x0+8}" y="${y+h/2+4}" fill="${r.ft?'#000':'#fff'}" style="${r.ft?'':halo}">${txt}</text>`:`<text x="${x1+(r.b?6:14)}" y="${y+h/2+4}" fill="#ffcc66" style="${halo}">${e.c}</text>`;
+   s+=`<g class="bar-g" data-k="${k}" tabindex="0" role="button" aria-label="${esc(e.f)}, ${e.d}"><rect x="${x0-4}" y="${TOP+k*RH}" width="${w+90}" height="${RH}" fill="transparent"/><rect class="b" x="${x0}" y="${y}" width="${w}" height="${h}" fill="${r.ft?'#ffa31a':'url(#hatch)'}" ${r.ft?'':'stroke="#ffa31a" stroke-width="1"'}/>${!r.b?`<path d="M${x1},${y} l8,${h/2} l-8,${h/2}Z" fill="#ffa31a"/>`:''}${lab}</g>`});
+ s+=`</g>`;
+ const nx=sx(NOW);if(nx>=L&&nx<=W-R)s+=`<line x1="${nx}" x2="${nx}" y1="${TOP-6}" y2="${H-BOT}" stroke="#5fd38a" stroke-dasharray="2 3"/><text x="${nx-4}" y="${TOP-4}" fill="#5fd38a" text-anchor="end">NOW</text>`;
+ svg.innerHTML=s;
+ svg.querySelectorAll('.bar-g').forEach(g=>{g.classList.toggle('on',ROLES[+g.dataset.k].i===sel);
+   g.style.opacity=0;g.style.transition='opacity .35s ease '+(+g.dataset.k*60)+'ms';requestAnimationFrame(()=>g.style.opacity=1)})}
+function showTip(g,cx,cy){const r=ROLES[+g.dataset.k],e=EXP[r.i],box=$('cw').getBoundingClientRect();
+ tip.innerHTML=`<b>${esc(e.f)}</b><br>${esc(e.r)}<br><span style="color:#8a877f">${e.d}${e.m?' · '+esc(e.m)+' '+esc(e.ml.toLowerCase()):''}</span>`;
+ tip.style.left=Math.min(Math.max(4,cx-box.left+14),box.width-230)+'px';tip.style.top=Math.max(4,cy-box.top-74)+'px';tip.classList.add('on')}
+svg.addEventListener('pointermove',e=>{const g=e.target.closest('.bar-g');if(g)showTip(g,e.clientX,e.clientY);else tip.classList.remove('on')});
+svg.addEventListener('pointerleave',()=>tip.classList.remove('on'));
+function openRole(g){const i=ROLES[+g.dataset.k].i;go('exp');pick(i);tip.classList.remove('on');
+ const bar=document.querySelector('.bar');window.scrollTo({top:bar.offsetTop,behavior:'smooth'})}
+svg.addEventListener('click',e=>{const g=e.target.closest('.bar-g');if(g)openRole(g)});
+svg.addEventListener('keydown',e=>{if(e.key==='Enter'){const g=e.target.closest('.bar-g');if(g)openRole(g)}});
+$('rng').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('rng').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));dom=RANGES[b.dataset.r];draw()});
+
+/* ---------- experience ---------- */
+let sel=0;
+$('list').innerHTML=EXP.map((e,i)=>`<button class="it" data-i="${i}"><span class="n num">${String(i+1).padStart(2,'0')}</span><span><b>${esc(e.f)}</b><small class="num">${e.d}</small></span><span class="v num">${esc(e.m)}</span></button>`).join('');
+function pick(i){sel=(i+EXP.length)%EXP.length;const e=EXP[sel];
+ $('list').querySelectorAll('.it').forEach((b,j)=>b.classList.toggle('on',j===sel));
+ $('dcode').textContent=e.c;$('dpos').textContent=(sel+1)+'/'+EXP.length;
+ $('det').innerHTML=`<div class="top"><div><h3>${esc(e.f)}</h3><p class="role">${esc(e.r)}</p></div>${e.m?`<div class="kpi"><b class="num">${esc(e.m)}</b><span class="m">${esc(e.ml)}</span></div>`:''}</div>
+ <div class="fields"><div><small class="m">Dates</small><span class="num">${e.d}</span></div><div><small class="m">Location</small><span>${esc(e.l)}</span></div><div><small class="m">Desk</small><span>${esc(e.desk)}</span></div></div>
+ <ul>${e.b.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
+ svg.querySelectorAll('.bar-g').forEach(g=>g.classList.toggle('on',ROLES[+g.dataset.k].i===sel))}
+$('list').addEventListener('click',e=>{const b=e.target.closest('.it');if(b)pick(+b.dataset.i)});
+pick(0);draw();
+$('pg').innerHTML=PROJ.map((p,i)=>`<a class="pc" href="#"><span class="m"><b>${String(i+1).padStart(2,'0')}</b> · ${esc(p.c)} · ${p.y}</span><h3>${esc(p.t)}</h3><p>${esc(p.s)}</p><span class="go m">Open &lt;GO&gt;</span></a>`).join('');
+const dl=a=>a.map(x=>`<div><dt>${x[0]}</dt><dd>${esc(x[1])}</dd></div>`).join('');$('ab1').innerHTML=dl(AB1);$('ab2').innerHTML=dl(AB2);
+
+/* ---------- screens + command line ---------- */
+const fk=document.querySelectorAll('.fk button');let screen='exp';
+function go(s){screen=s;document.querySelectorAll('.screen').forEach(x=>x.classList.toggle('on',x.id===s));fk.forEach(b=>{b.classList.toggle('on',b.dataset.s===s);b.setAttribute('aria-selected',b.dataset.s===s)});
+ const bar=document.querySelector('.bar');if(window.scrollY>bar.offsetTop+4)window.scrollTo({top:bar.offsetTop,behavior:'smooth'})}
+fk.forEach(b=>b.addEventListener('click',()=>go(b.dataset.s)));
+document.querySelectorAll('[data-go]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();go(a.dataset.go)}));
+const MAP={EXP:'exp',CV:'exp',1:'exp',PROJ:'proj',PROJECTS:'proj',2:'proj',EDU:'edu',ABOUT:'edu',SKL:'edu',3:'edu',MSG:'contact',CONTACT:'contact',4:'contact'};
+function toast(t){const x=$('toast');x.textContent=t;x.classList.add('on');clearTimeout(x._t);x._t=setTimeout(()=>x.classList.remove('on'),1800)}
+$('cmd').addEventListener('submit',e=>{e.preventDefault();const v=$('ci').value.toUpperCase().replace(/<?GO>?/g,'').trim();$('ci').value='';
+ if(v==='TRK'||v==='GP'){window.scrollTo({top:0,behavior:'smooth'});return}
+ if(MAP[v]){go(MAP[v]);$('ci').blur()}else if(v)toast('Unknown function. Try EXP, PROJ, EDU, MSG, TRK')});
+document.addEventListener('keydown',e=>{const typing=document.activeElement===$('ci');
+ if(e.key==='/'&&!typing){e.preventDefault();$('ci').focus();return}
+ if(e.key==='Escape'&&typing){$('ci').blur();return}
+ if(typing||e.metaKey||e.ctrlKey||e.altKey)return;
+ if(/^[1-4]$/.test(e.key))go(MAP[e.key]);
+ if(screen==='exp'&&(e.key==='ArrowDown'||e.key==='ArrowUp')){e.preventDefault();pick(sel+(e.key==='ArrowDown'?1:-1))}});
+const ck=()=>$('clk').textContent='CHI '+new Date().toLocaleTimeString('en-US',{timeZone:'America/Chicago',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});ck();setInterval(ck,1000);
+</script>
+</body>
+</html>
